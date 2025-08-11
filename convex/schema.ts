@@ -1,0 +1,44 @@
+import { defineSchema, defineTable } from 'convex/server';
+import { v } from 'convex/values';
+
+// This schema defines the structure of the Convex database for the App.
+export default defineSchema({
+
+    users: defineTable({
+        email: v.string(),
+        name: v.string(),
+        clerkId: v.string(),
+        stripeCustomerId: v.string(),
+        currentSubscriptionId: v.optional(v.id("subscriptions")),
+    })
+    .index("by_clerkId", ["clerkId"])
+    .index("by_stripeCustomerId", ["stripeCustomerId"])
+    .index("by_currentSubscriptionId", ["currentSubscriptionId"]),
+
+    courses: defineTable ({
+        title: v.string(),
+        description: v.string(),
+        imageUrl: v.string(),
+        price: v.number(),
+    }),
+// This table stores the purchases made by users.
+    purchases: defineTable({
+        userId: v.id("users"),
+        courseId: v.id("courses"),
+        amount: v.number(),
+        purchaseDate: v.number(), //unix timestamp
+        stripePurchaseId: v.string(),
+    }).index("by_userId_and_courseId", ["userId","courseId"]),
+
+    // This table stores the subscriptions of users.
+    subscriptions: defineTable({
+		userId: v.id("users"),
+		planType: v.union(v.literal("month"), v.literal("year")),
+		currentPeriodStart: v.optional (v.number()),
+		currentPeriodEnd: v.optional (v.number()),
+		stripeSubscriptionId: v.string(),
+		status: v.string(),
+		cancelAtPeriodEnd: v.optional (v.boolean()),
+	}).index("by_stripeSubscriptionId", ["stripeSubscriptionId"]),
+
+});

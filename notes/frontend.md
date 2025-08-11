@@ -1,0 +1,1 @@
+TODO: describe the frontend structure and logic
